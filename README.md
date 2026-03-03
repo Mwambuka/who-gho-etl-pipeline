@@ -126,28 +126,28 @@ drop category.
 
 ## Incremental loading strategy
 
-**State storage** — After each successful run, `record_etl_run()` writes a row
+**State storage** - After each successful run, `record_etl_run()` writes a row
 to `etl_metadata` with `last_loaded_year` (the maximum year in the loaded
 batch) and a timestamp. This is the sole source of truth for resume state.
 
-**Resume offset** — On the next run, `resolve_since_year()` reads
+**Resume offset** - On the next run, `resolve_since_year()` reads
 `last_loaded_year` and requests data from `last_loaded_year + 1` onwards. The
 `+1` avoids re-fetching a year that was already fully loaded. If no metadata
 row exists (first run or after `--full-reload`), the pipeline falls back to
 `DEFAULT_SINCE_YEAR`.
 
-**Idempotency via upsert** — `fact_indicator_data` has a unique constraint on
+**Idempotency via upsert** - `fact_indicator_data` has a unique constraint on
 `(country_code, indicator_code, year, sex)`. All inserts use
 `ON CONFLICT … DO UPDATE`, so re-running the same year range overwrites
 existing rows with identical data rather than duplicating them. The pipeline is
 safe to re-run without any cleanup step.
 
-**Retry logic** — The WHO GHO API is a public endpoint with no SLA. Transient
+**Retry logic** - The WHO GHO API is a public endpoint with no SLA. Transient
 5xx responses and rate-limit 429s are expected. Each page fetch retries up to
 `max_retries` times with exponential backoff before raising. Without this,
 single-page failures would abort multi-page extractions unnecessarily.
 
-**`TimeDimensionBegin` filtering** — The OData filter uses
+**`TimeDimensionBegin` filtering** - The OData filter uses
 `date(TimeDimensionBegin) ge <year>-01-01` rather than `TimeDim ge <year>`.
 `TimeDim` is an integer label that can represent a range midpoint, which causes
 period-based indicators (e.g. five-year averages) to be excluded or
@@ -191,18 +191,18 @@ from `etl_metadata`, does its work, and exits cleanly.
 
 ## How to improve with more time
 
-1. **Multiple indicators** — Parameterise the indicator code; loop or parallelise.
-2. **Airflow / Prefect DAG** — Replace `main.py` with a proper scheduler for
+1. **Multiple indicators** - Parameterise the indicator code; loop or parallelise.
+2. **Airflow / Prefect DAG** - Replace `main.py` with a proper scheduler for
    daily incremental loads.
-3. **Data quality report** — Persist the per-run drop-count breakdown to a
+3. **Data quality report** - Persist the per-run drop-count breakdown to a
    `etl_quality_log` table for trend monitoring.
-4. **Schema migrations** — Add Alembic so the DDL can evolve without manual
+4. **Schema migrations** - Add Alembic so the DDL can evolve without manual
    `ALTER TABLE`.
 5. **Unit tests** — `transform.py` is pure Python and fully testable with
    `pytest` + fixture JSON files.
-6. **Secrets management** — Replace `.env` with Vault or AWS Secrets Manager
+6. **Secrets management** - Replace `.env` with Vault or AWS Secrets Manager
    in a production setting.
-7. **Partitioning** — Partition `fact_indicator_data` by year for large
+7. **Partitioning** - Partition `fact_indicator_data` by year for large
    multi-indicator deployments.
 
 ---
