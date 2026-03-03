@@ -198,7 +198,7 @@ from `etl_metadata`, does its work, and exits cleanly.
    `etl_quality_log` table for trend monitoring.
 4. **Schema migrations** - Add Alembic so the DDL can evolve without manual
    `ALTER TABLE`.
-5. **Unit tests** — `transform.py` is pure Python and fully testable with
+5. **Unit tests** - `transform.py` is pure Python and fully testable with
    `pytest` + fixture JSON files.
 6. **Secrets management** - Replace `.env` with Vault or AWS Secrets Manager
    in a production setting.
